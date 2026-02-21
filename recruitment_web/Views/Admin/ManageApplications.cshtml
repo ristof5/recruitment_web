@@ -1,0 +1,426 @@
+﻿@model IEnumerable<recruitment_web.Models.Application>
+
+@{
+    ViewData["Title"] = "Kelola Pelamar";
+}
+
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>
+                <i class="bi bi-people"></i> Kelola Pelamar
+            </h2>
+            <p class="text-muted">Manajemen semua lamaran yang masuk</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Dashboard" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Success/Error Message -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Filter Card -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form asp-action="ManageApplications" method="get" class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label">
+                        <i class="bi bi-briefcase"></i> Filter berdasarkan Lowongan
+                    </label>
+                    <select name="jobId" class="form-select">
+                        <option value="">-- Semua Lowongan --</option>
+                        @foreach (var job in ViewBag.Jobs)
+                        {
+                            <option value="@job.Id" selected="@(ViewBag.SelectedJobId == job.Id)">
+                                @job.Title (@job.Location)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">
+                        <i class="bi bi-funnel"></i> Filter berdasarkan Status
+                    </label>
+                    <select name="status" class="form-select">
+                        <option value="">-- Semua Status --</option>
+                        <option value="Pending" selected="@(ViewBag.SelectedStatus == "Pending")">Pending</option>
+                        <option value="Contacted" selected="@(ViewBag.SelectedStatus == "Contacted")">Contacted</option>
+                        <option value="Interview" selected="@(ViewBag.SelectedStatus == "Interview")">Interview</option>
+                        <option value="Accepted" selected="@(ViewBag.SelectedStatus == "Accepted")">Accepted</option>
+                        <option value="Rejected" selected="@(ViewBag.SelectedStatus == "Rejected")">Rejected</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-search"></i> Filter
+                    </button>
+                    <a asp-action="ManageApplications" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Applications Table -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 5%">#</th>
+                                <th style="width: 15%">Nama Pelamar</th>
+                                <th style="width: 20%">Posisi</th>
+                                <th style="width: 15%">Kontak</th>
+                                <th style="width: 12%">Tanggal Apply</th>
+                                <th style="width: 13%">Status</th>
+                                <th style="width: 20%" class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var app in Model)
+                            {
+                                <tr>
+                                    <td>@app.Id</td>
+                                    <td>
+                                        <strong>@app.ApplicantName</strong>
+                                        @if (!string.IsNullOrEmpty(app.Notes))
+                                        {
+                                            <br />
+                                            <small class="text-muted">
+                                                <i class="bi bi-sticky"></i> Ada catatan
+                                            </small>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div>@app.Job?.Title</div>
+                                        <small class="text-muted">
+                                            <i class="bi bi-geo-alt"></i> @app.Job?.Location
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <div class="small">
+                                            <i class="bi bi-envelope"></i>
+                                            <a href="mailto:@app.Email">@app.Email</a>
+                                        </div>
+                                        <div class="small mt-1">
+                                            <i class="bi bi-whatsapp text-success"></i>
+                                            <a href="https://wa.me/@app.WhatsAppNumber.Replace(" ", "").Replace("-", "")"
+                                               target="_blank">
+                                                @app.WhatsAppNumber
+                                            </a>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            @app.AppliedDate.ToString("dd MMM yyyy")
+                                            <br />
+                                            @app.AppliedDate.ToString("HH:mm")
+                                        </small>
+                                    </td>
+                                    <td>
+                                        @switch (app.Status)
+                                        {
+                                            case "Pending":
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="bi bi-clock"></i> Pending
+                                                </span>
+                                                break;
+                                            case "Contacted":
+                                                <span class="badge bg-info">
+                                                    <i class="bi bi-telephone"></i> Contacted
+                                                </span>
+                                                break;
+                                            case "Interview":
+                                                <span class="badge bg-primary">
+                                                    <i class="bi bi-calendar-check"></i> Interview
+                                                </span>
+                                                break;
+                                            case "Accepted":
+                                                <span class="badge bg-success">
+                                                    <i class="bi bi-check-circle"></i> Accepted
+                                                </span>
+                                                break;
+                                            case "Rejected":
+                                                <span class="badge bg-danger">
+                                                    <i class="bi bi-x-circle"></i> Rejected
+                                                </span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary">@app.Status</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <!-- Detail Button -->
+                                            <button type="button"
+                                                    class="btn btn-outline-info"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#detailModal@(app.Id)"
+                                                    title="Lihat Detail">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+
+                                            <!-- Update Status Button -->
+                                            <button type="button"
+                                                    class="btn btn-outline-primary"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#statusModal@(app.Id)"
+                                                    title="Update Status">
+                                                <i class="bi bi-arrow-repeat"></i>
+                                            </button>
+
+                                            <!-- Delete Button -->
+                                            <button type="button"
+                                                    class="btn btn-outline-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteModal@(app.Id)"
+                                                    title="Hapus">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+
+                                        <!-- Detail Modal -->
+                                        <div class="modal fade" id="detailModal@(app.Id)" tabindex="-1">
+                                            <div class="modal-dialog modal-lg">
+                                                <div class="modal-content">
+                                                    <div class="modal-header bg-info text-white">
+                                                        <h5 class="modal-title">Detail Pelamar</h5>
+                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="row">
+                                                            <div class="col-md-6">
+                                                                <h6 class="text-muted mb-3">Informasi Pelamar</h6>
+                                                                <table class="table table-sm table-borderless">
+                                                                    <tr>
+                                                                        <td width="40%"><strong>Nama:</strong></td>
+                                                                        <td>@app.ApplicantName</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><strong>Email:</strong></td>
+                                                                        <td>
+                                                                            <a href="mailto:@app.Email">@app.Email</a>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><strong>WhatsApp:</strong></td>
+                                                                        <td>
+                                                                            <a href="https://wa.me/@app.WhatsAppNumber.Replace(" ", "").Replace("-", "")"
+                                                                               target="_blank"
+                                                                               class="text-success">
+                                                                                <i class="bi bi-whatsapp"></i> @app.WhatsAppNumber
+                                                                            </a>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <h6 class="text-muted mb-3">Informasi Lamaran</h6>
+                                                                <table class="table table-sm table-borderless">
+                                                                    <tr>
+                                                                        <td width="40%"><strong>Posisi:</strong></td>
+                                                                        <td>@app.Job?.Title</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><strong>Lokasi:</strong></td>
+                                                                        <td>@app.Job?.Location</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><strong>Tanggal Apply:</strong></td>
+                                                                        <td>@app.AppliedDate.ToString("dd MMMM yyyy HH:mm")</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><strong>Status:</strong></td>
+                                                                        <td>
+                                                                            @switch (app.Status)
+                                                                            {
+                                                                                case "Pending":
+                                                                                    <span class="badge bg-warning text-dark">Pending</span>
+                                                                                    break;
+                                                                                case "Contacted":
+                                                                                    <span class="badge bg-info">Contacted</span>
+                                                                                    break;
+                                                                                case "Interview":
+                                                                                    <span class="badge bg-primary">Interview</span>
+                                                                                    break;
+                                                                                case "Accepted":
+                                                                                    <span class="badge bg-success">Accepted</span>
+                                                                                    break;
+                                                                                case "Rejected":
+                                                                                    <span class="badge bg-danger">Rejected</span>
+                                                                                    break;
+                                                                            }
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                        @if (!string.IsNullOrEmpty(app.Notes))
+                                                        {
+                                                            <hr />
+                                                            <h6 class="text-muted mb-2">Catatan Admin:</h6>
+                                                            <div class="alert alert-light">
+                                                                @app.Notes
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Update Status Modal -->
+                                        <div class="modal fade" id="statusModal@(app.Id)" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header bg-primary text-white">
+                                                        <h5 class="modal-title">Update Status Lamaran</h5>
+                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <form asp-action="UpdateApplicationStatus" method="post">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@app.Id" />
+
+                                                        <div class="modal-body">
+                                                            <p><strong>Pelamar:</strong> @app.ApplicantName</p>
+                                                            <p><strong>Posisi:</strong> @app.Job?.Title</p>
+                                                            <p><strong>Status Saat Ini:</strong> <span class="badge bg-secondary">@app.Status</span></p>
+
+                                                            <hr />
+
+                                                            <div class="mb-3">
+                                                                <label class="form-label">
+                                                                    Status Baru <span class="text-danger">*</span>
+                                                                </label>
+                                                                <select name="status" class="form-select" required>
+                                                                    <option value="Pending" selected="@(app.Status == "Pending")">Pending</option>
+                                                                    <option value="Contacted" selected="@(app.Status == "Contacted")">Contacted</option>
+                                                                    <option value="Interview" selected="@(app.Status == "Interview")">Interview</option>
+                                                                    <option value="Accepted" selected="@(app.Status == "Accepted")">Accepted</option>
+                                                                    <option value="Rejected" selected="@(app.Status == "Rejected")">Rejected</option>
+                                                                </select>
+                                                            </div>
+
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Catatan (Opsional)</label>
+                                                                <textarea name="notes"
+                                                                  class="form-control"
+                                                                  rows="3"
+                                                                  placeholder="Tambahkan catatan untuk follow-up...">@app.Notes</textarea>
+                                                                <small class="text-muted">Catatan ini hanya untuk internal admin</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                                            <button type="submit" class="btn btn-primary">
+                                                                <i class="bi bi-check-circle"></i> Update Status
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Delete Modal -->
+                                        <div class="modal fade" id="deleteModal@(app.Id)" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header bg-danger text-white">
+                                                        <h5 class="modal-title">Konfirmasi Hapus</h5>
+                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <p>Apakah Anda yakin ingin menghapus lamaran dari:</p>
+                                                        <p class="fw-bold">@app.ApplicantName</p>
+                                                        <p>Posisi: <strong>@app.Job?.Title</strong></p>
+                                                        <div class="alert alert-warning">
+                                                            <i class="bi bi-exclamation-triangle-fill"></i>
+                                                            Data yang dihapus tidak dapat dikembalikan!
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                                        <form asp-action="DeleteApplication" asp-route-id="@app.Id" method="post" class="d-inline">
+                                                            @Html.AntiForgeryToken()
+                                                            <button type="submit" class="btn btn-danger">
+                                                                <i class="bi bi-trash"></i> Hapus Permanen
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+                    <h4 class="mt-3">Belum Ada Lamaran</h4>
+                    <p class="text-muted">
+                        @if (ViewBag.SelectedJobId != null || !string.IsNullOrEmpty(ViewBag.SelectedStatus))
+                        {
+                            <span>Tidak ada lamaran yang sesuai dengan filter.</span>
+                            <br />
+                            <a asp-action="ManageApplications" class="btn btn-primary mt-2">
+                                <i class="bi bi-x-circle"></i> Reset Filter
+                            </a>
+                        }
+                        else
+                        {
+                            <span>Belum ada pelamar yang mendaftar.</span>
+                        }
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Summary Info -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="mt-3">
+            <p class="text-muted">
+                <i class="bi bi-info-circle"></i>
+                Total: <strong>@Model.Count()</strong> lamaran
+                @if (ViewBag.SelectedJobId != null || !string.IsNullOrEmpty(ViewBag.SelectedStatus))
+                {
+                    <span>(Terfilter)</span>
+                }
+            </p>
+        </div>
+    }
+</div>

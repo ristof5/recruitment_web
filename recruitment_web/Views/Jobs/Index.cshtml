@@ -1,0 +1,98 @@
+﻿@model IEnumerable<recruitment_web.Models.Job>
+
+@{
+    ViewData["Title"] = "Lowongan Kerja";
+}
+
+<div class="container mt-4">
+    <!-- Header & Search -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>Lowongan Kerja Tersedia</h2>
+            <p class="text-muted">Temukan pekerjaan impian Anda</p>
+        </div>
+        <div class="col-md-4">
+            <form asp-action="Index" method="get">
+                <div class="input-group">
+                    <input type="text"
+                           name="searchTerm"
+                           class="form-control"
+                           placeholder="Cari posisi atau lokasi..."
+                           value="@ViewBag.SearchTerm">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-search"></i> Cari
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Search Result Info -->
+    @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+    {
+        <div class="alert alert-info">
+            Hasil pencarian untuk: <strong>@ViewBag.SearchTerm</strong>
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary ms-2">Reset</a>
+        </div>
+    }
+
+    <!-- Jobs List -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="row">
+            @foreach (var job in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">@job.Title</h5>
+
+                            <div class="mb-3">
+                                <span class="badge bg-primary me-2">@job.JobType</span>
+                                <span class="badge bg-secondary">
+                                    <i class="bi bi-geo-alt"></i> @job.Location
+                                </span>
+                            </div>
+
+                            <p class="card-text text-muted">
+                                @if (job.Description.Length > 150)
+                                {
+                                    @job.Description.Substring(0, 150)
+                        
+                                    @:...
+                                }
+                                else
+                                {
+                                    @job.Description
+                                }
+                            </p>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar"></i>
+                                    @job.CreatedDate.ToString("dd MMM yyyy")
+                                </small>
+                                <a asp-action="Details"
+                                   asp-route-id="@job.Id"
+                                   class="btn btn-primary btn-sm">
+                                    Lihat Detail & Lamar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center">
+            <h4>Tidak ada lowongan ditemukan</h4>
+            <p>Saat ini belum ada lowongan yang sesuai dengan pencarian Anda.</p>
+            @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+            {
+                <a asp-action="Index" class="btn btn-primary">Lihat Semua Lowongan</a>
+            }
+        </div>
+    }
+</div>

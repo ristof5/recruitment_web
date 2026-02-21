@@ -1,0 +1,261 @@
+﻿@model recruitment_web.Models.Job
+
+@{
+    ViewData["Title"] = "Edit Lowongan";
+}
+
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2>
+                <i class="bi bi-pencil-square"></i> Edit Lowongan Kerja
+            </h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-action="Dashboard">Dashboard</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="ManageJobs">Kelola Lowongan</a>
+                    </li>
+                    <li class="breadcrumb-item active">Edit: @Model.Title</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-earmark-text"></i> Form Edit Lowongan
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="EditJob" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <!-- Hidden Fields -->
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="CreatedDate" />
+
+                        <!-- Title -->
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label">
+                                Judul Posisi <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Title"
+                                   class="form-control"
+                                   placeholder="Contoh: Backend Developer"
+                                   required />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="mb-3">
+                            <label asp-for="Location" class="form-label">
+                                Lokasi <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Location"
+                                   class="form-control"
+                                   placeholder="Contoh: Jakarta, Remote, Bandung"
+                                   required />
+                            <span asp-validation-for="Location" class="text-danger"></span>
+                        </div>
+
+                        <!-- Job Type -->
+                        <div class="mb-3">
+                            <label asp-for="JobType" class="form-label">
+                                Tipe Pekerjaan <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="JobType" class="form-select" required>
+                                <option value="">-- Pilih Tipe Pekerjaan --</option>
+                                <option value="Full-time">Full-time</option>
+                                <option value="Part-time">Part-time</option>
+                                <option value="Contract">Contract</option>
+                                <option value="Internship">Internship</option>
+                                <option value="Freelance">Freelance</option>
+                            </select>
+                            <span asp-validation-for="JobType" class="text-danger"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">
+                                Deskripsi Pekerjaan <span class="text-danger">*</span>
+                            </label>
+                            <textarea asp-for="Description"
+                                      class="form-control"
+                                      rows="10"
+                                      placeholder="Tulis deskripsi lengkap pekerjaan"
+                                      required></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <hr>
+
+                        <!-- Status Section -->
+                        <div class="mb-3">
+                            <label class="form-label">Status Lowongan</label>
+                            <div class="form-check form-switch">
+                                <input asp-for="IsActive"
+                                       class="form-check-input"
+                                       type="checkbox"
+                                       id="isActiveSwitch">
+                                <label class="form-check-label" for="isActiveSwitch">
+                                    <span class="badge" id="statusBadge">
+                                        <i class="bi" id="statusIcon"></i>
+                                        <span id="statusText"></span>
+                                    </span>
+                                </label>
+                            </div>
+                            <small class="text-muted">
+                                Nonaktifkan untuk menutup lowongan dari halaman publik
+                            </small>
+                        </div>
+
+                        <!-- Closed Date (conditional) -->
+                        <div class="mb-4" id="closedDateSection" style="display: none;">
+                            <label asp-for="ClosedDate" class="form-label">
+                                Tanggal Ditutup
+                            </label>
+                            <input asp-for="ClosedDate"
+                                   class="form-control"
+                                   type="datetime-local" />
+                            <small class="text-muted">
+                                Kosongkan jika lowongan masih aktif
+                            </small>
+                        </div>
+
+                        <hr>
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="ManageJobs" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Batal
+                            </a>
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="bi bi-check-circle"></i> Update Lowongan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Cards -->
+        <div class="col-md-4">
+            <!-- Job Info Card -->
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="bi bi-info-circle"></i> Informasi Lowongan
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr>
+                            <td class="text-muted" width="40%">ID:</td>
+                            <td><strong>#@Model.Id</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Dibuat:</td>
+                            <td>
+                                <small>@Model.CreatedDate.ToString("dd MMM yyyy HH:mm")</small>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Status:</td>
+                            <td>
+                                @if (Model.IsActive)
+                                {
+                                    <span class="badge bg-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Tutup</span>
+                                }
+                            </td>
+                        </tr>
+                        @if (Model.ClosedDate.HasValue)
+                        {
+                            <tr>
+                                <td class="text-muted">Ditutup:</td>
+                                <td>
+                                    <small>@Model.ClosedDate.Value.ToString("dd MMM yyyy")</small>
+                                </td>
+                            </tr>
+                        }
+                    </table>
+                </div>
+            </div>
+
+            <!-- Warning Card -->
+            <div class="card shadow-sm border-warning">
+                <div class="card-body">
+                    <h6 class="card-title text-warning">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Perhatian
+                    </h6>
+                    <p class="small mb-2">
+                        Perubahan pada lowongan ini akan langsung terlihat di halaman publik.
+                    </p>
+                    <p class="small mb-0">
+                        Pastikan semua informasi sudah benar sebelum menyimpan.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Update status badge based on IsActive checkbox
+        function updateStatusBadge() {
+            const isActiveCheckbox = document.getElementById('isActiveSwitch');
+            const statusBadge = document.getElementById('statusBadge');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusText = document.getElementById('statusText');
+            const closedDateSection = document.getElementById('closedDateSection');
+
+            if (isActiveCheckbox.checked) {
+                statusBadge.className = 'badge bg-success';
+                statusIcon.className = 'bi bi-check-circle';
+                statusText.textContent = 'Aktif';
+                closedDateSection.style.display = 'none';
+            } else {
+                statusBadge.className = 'badge bg-secondary';
+                statusIcon.className = 'bi bi-x-circle';
+                statusText.textContent = 'Tidak Aktif';
+                closedDateSection.style.display = 'block';
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStatusBadge();
+
+            // Add event listener for checkbox change
+            document.getElementById('isActiveSwitch').addEventListener('change', updateStatusBadge);
+
+            // Auto resize textarea
+            const textarea = document.querySelector('textarea');
+            if (textarea) {
+                textarea.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = (this.scrollHeight) + 'px';
+                });
+                // Trigger on load
+                textarea.dispatchEvent(new Event('input'));
+            }
+        });
+    </script>
+}

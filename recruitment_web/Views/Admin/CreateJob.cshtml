@@ -1,0 +1,175 @@
+﻿@model recruitment_web.Models.Job
+
+@{
+    ViewData["Title"] = "Buat Lowongan Baru";
+}
+
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2>
+                <i class="bi bi-plus-circle"></i> Buat Lowongan Baru
+            </h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-action="Dashboard">Dashboard</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="ManageJobs">Kelola Lowongan</a>
+                    </li>
+                    <li class="breadcrumb-item active">Buat Baru</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-earmark-text"></i> Form Lowongan Kerja
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="CreateJob" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <!-- Title -->
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label">
+                                Judul Posisi <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Title" 
+                                   class="form-control" 
+                                   placeholder="Contoh: Backend Developer"
+                                   required />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                            <small class="text-muted">Nama posisi yang akan ditampilkan ke publik</small>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="mb-3">
+                            <label asp-for="Location" class="form-label">
+                                Lokasi <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Location" 
+                                   class="form-control" 
+                                   placeholder="Contoh: Jakarta, Remote, Bandung"
+                                   required />
+                            <span asp-validation-for="Location" class="text-danger"></span>
+                            <small class="text-muted">Lokasi kerja atau ketik "Remote" untuk kerja jarak jauh</small>
+                        </div>
+
+                        <!-- Job Type -->
+                        <div class="mb-3">
+                            <label asp-for="JobType" class="form-label">
+                                Tipe Pekerjaan <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="JobType" class="form-select" required>
+                                <option value="">-- Pilih Tipe Pekerjaan --</option>
+                                <option value="Full-time">Full-time</option>
+                                <option value="Part-time">Part-time</option>
+                                <option value="Contract">Contract</option>
+                                <option value="Internship">Internship</option>
+                                <option value="Freelance">Freelance</option>
+                            </select>
+                            <span asp-validation-for="JobType" class="text-danger"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label asp-for="Description" class="form-label">
+                                Deskripsi Pekerjaan <span class="text-danger">*</span>
+                            </label>
+                            <textarea asp-for="Description" 
+                                      class="form-control" 
+                                      rows="10" 
+                                      placeholder="Tulis deskripsi lengkap pekerjaan, tanggung jawab, kualifikasi, dll."
+                                      required></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                            <small class="text-muted">
+                                Tips: Jelaskan tanggung jawab, kualifikasi yang dibutuhkan, benefit, dan informasi penting lainnya
+                            </small>
+                        </div>
+
+                        <hr>
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="ManageJobs" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Batal
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> Simpan Lowongan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Helper Card -->
+        <div class="col-md-4">
+            <!-- Tips Card -->
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="bi bi-lightbulb"></i> Tips Menulis Lowongan
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="small mb-0 ps-3">
+                        <li class="mb-2">Gunakan judul yang jelas dan spesifik</li>
+                        <li class="mb-2">Jelaskan tanggung jawab utama dengan detail</li>
+                        <li class="mb-2">Sebutkan kualifikasi minimum yang dibutuhkan</li>
+                        <li class="mb-2">Tambahkan informasi tentang benefit/fasilitas</li>
+                        <li class="mb-2">Gunakan bahasa yang profesional namun ramah</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Preview Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="bi bi-eye"></i> Status Setelah Disimpan
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-2">
+                        <i class="bi bi-check-circle text-success"></i>
+                        Lowongan akan langsung <strong>aktif</strong>
+                    </p>
+                    <p class="small mb-2">
+                        <i class="bi bi-check-circle text-success"></i>
+                        Muncul di halaman publik
+                    </p>
+                    <p class="small mb-0">
+                        <i class="bi bi-check-circle text-success"></i>
+                        Pelamar bisa langsung apply
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        // Auto resize textarea
+        const textarea = document.querySelector('textarea');
+        if (textarea) {
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+        }
+    </script>
+}
